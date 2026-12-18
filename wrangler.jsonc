@@ -1,0 +1,27 @@
+{
+  // collab-video: renders videos with Remotion in a Cloudflare Container. Private, reached only through service bindings.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "collab-video",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "RenderJob",
+      "scheduling_policy": "durable_object",
+      "images": { "render": { "dockerfile": "./container/Dockerfile", "build_context": "./container" } },
+      "observability": { "enabled": true }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "RENDER_JOB", "class_name": "RenderJob" }] },
+  "exports": { "RenderJob": { "type": "durable-object", "storage": "sqlite" } },
+  "d1_databases": [{ "binding": "DB", "database_name": "collab-db", "database_id": "c6d5c352-3ad2-40c1-a165-3d8429359140" }],
+  "r2_buckets": [{ "binding": "ASSETS", "bucket_name": "collab-assets" }],
+  "vars": {
+    "INSTANCE": "standard-4",
+    "MAX_CONCURRENT": "2"
+  }
+}

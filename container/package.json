@@ -1,0 +1,30 @@
+{
+  "name": "collab-video-renderer",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "bundle": "node bundle.mjs",
+    "start": "node server.mjs",
+    "check": "tsc -p ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@remotion/bundler": "^4.0.550",
+    "@remotion/player": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "@remotion/transitions": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  },
+  "private": true,
+  "type": "module"
+}
