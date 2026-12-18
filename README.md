@@ -25,3 +25,9 @@ the assistant's guide in collab-tool about it.
 ## Deploy
 
 Workers Builds runs `npx wrangler deploy`, which builds the Dockerfile and pushes the image. Requires Workers Paid.
+
+## Preview in the app
+
+`container/preview/` is a Remotion Player page that previews a spec in the browser without rendering. Build it into the
+viewer repo with `cd container && npm run preview` (writes `../../collab-3d/public/viewer/video/`), then commit collab-3d.
+Rebuild it whenever a composition changes.

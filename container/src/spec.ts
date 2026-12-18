@@ -64,5 +64,8 @@ export function totalFrames(spec: VideoSpec) {
 
 export function assetUrl(spec: VideoSpec, key: string) {
   if (/^https?:\/\//.test(key)) return key;
-  return `${spec.asset_base ?? ""}/${key.split("/").map(encodeURIComponent).join("/")}`;
+  const base = spec.asset_base ?? "";
+  // A base with {key} is a URL template (the app preview uses /api/file?key={key}).
+  if (base.includes("{key}")) return base.replace("{key}", encodeURIComponent(key));
+  return `${base}/${key.split("/").map(encodeURIComponent).join("/")}`;
 }

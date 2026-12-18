@@ -5,7 +5,8 @@
   "scripts": {
     "bundle": "node bundle.mjs",
     "start": "node server.mjs",
-    "check": "tsc -p ."
+    "check": "tsc -p .",
+    "preview": "node build-preview.mjs"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +24,8 @@
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
   },
   "private": true,
