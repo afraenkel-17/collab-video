@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
 import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
@@ -129,8 +129,13 @@ export const Montage: React.FC<VideoSpec> = (spec) => {
       {spec.audio && (
         <Audio
           src={assetUrl(spec, spec.audio.src)}
-          volume={(f) => spec.audio!.volume * interpolate(f, [total - frames(spec.audio!.fade_out_s || 0.01, spec.fps), total], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+          volume={(f) => spec.audio!.volume * (spec.voiceover ? spec.voiceover.duck_music : 1) * interpolate(f, [total - frames(spec.audio!.fade_out_s || 0.01, spec.fps), total], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
         />
+      )}
+      {spec.voiceover && (
+        <Sequence from={Math.round((spec.voiceover.start_s || 0) * spec.fps)} layout="none">
+          <Audio src={assetUrl(spec, spec.voiceover.src)} volume={spec.voiceover.volume} />
+        </Sequence>
       )}
     </AbsoluteFill>
   );

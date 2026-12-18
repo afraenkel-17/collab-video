@@ -27,6 +27,8 @@ export type VideoSpec = {
   end?: Card;
   logo?: { src: string; position: "top_left" | "top_right" | "bottom_left" | "bottom_right"; size: number };
   audio?: { src: string; volume: number; fade_out_s: number };
+  /** Spoken track; music is turned down to duck_music while it exists. */
+  voiceover?: { src: string; volume: number; start_s: number; duck_music: number };
   /** Filled in by the render server: base URL for storage keys. */
   asset_base?: string;
 };

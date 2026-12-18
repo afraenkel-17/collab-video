@@ -3,9 +3,10 @@ import { Composition } from "remotion";
 import { Montage } from "./Montage";
 import { dimensions, totalFrames, type VideoSpec } from "./spec";
 
+// Remotion merges these defaults into every render's props, so keep optional parts (title, end, logo, audio, voiceover) out.
 const EMPTY: VideoSpec = {
   format: "16:9", resolution: 720, fps: 30, background: "#000000", text_color: "#ffffff", font: "sans",
-  clips: [], transition: { type: "fade", duration_s: 0.5 }, title: { text: "Empty", duration_s: 2 },
+  clips: [], transition: { type: "fade", duration_s: 0.5 },
 };
 
 export const Root: React.FC = () => (
