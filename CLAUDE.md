@@ -1,6 +1,6 @@
 # collab: brief for a new chat
 
-Read this file before doing anything in this repo. The same overview sits in all five collab repos; the
+Read this file before doing anything in this repo. The same overview sits in all six collab repos; the
 part at the end is specific to this repo.
 
 ## What collab is
@@ -12,7 +12,7 @@ voice-overs, and an assistant that works inside each project. Owner and only use
 
 ## System
 
-Five Workers on the Cloudflare account **collab-tool** (`b5f871dde8917f390a513a56285bef35`). Each Worker
+Six Workers on the Cloudflare account **collab-tool** (`b5f871dde8917f390a513a56285bef35`). Each Worker
 has its own private GitHub repo `afraenkel-17/<name>`, and Workers Builds deploys every push to `main`
 right away. Check a deploy through the API:
 `GET /accounts/{account}/workers/services/{name}` (script_tag), then
@@ -25,8 +25,10 @@ right away. Check a deploy through the API:
 | collab-3d | Static viewer pages, mainly `public/viewer/scene.html` (three.js r128 renderer) | service bindings only |
 | collab-agent | The assistant, one Durable Object per project; reads through `AppApi`, actions need approval | service binding from collab-app |
 | collab-video | Remotion renderer in a Cloudflare Container, `VideoApi` entrypoint | service binding from collab-tool |
+| collab-library | Contributor CRM, reference projects and images, website import, test bench | service binding from collab-app (`/api/library/*`) |
 
-Shared resources: D1 `collab-db` (`c6d5c352-3ad2-40c1-a165-3d8429359140`), R2 `collab-assets`
+Shared resources: D1 `collab-db` (`c6d5c352-3ad2-40c1-a165-3d8429359140`), D1 `collab-library-db`
+(`5024ed8e-0069-4140-81f9-36d564475fec`, EU jurisdiction, used only by collab-library), R2 `collab-assets`
 (files under `projects/<project>/...`), KV `collab-oauth`, AI Gateways `collab-images` and
 `collab-agent` (Unified Billing), Browser Run for server side captures. Workers Paid is active.
 
@@ -43,13 +45,29 @@ Shared resources: D1 `collab-db` (`c6d5c352-3ad2-40c1-a165-3d8429359140`), R2 `c
 - Writing style for anything Adrian reads: plain words, no dashes as sentence punctuation, and only what was
   asked for (no extra sections or features).
 
+## Architecture principles
+
+Every addition follows these, so the system can grow without rebuilding:
+
+1. One Worker per area. Each area owns its data and is reached only through its own interface (service
+   bindings), never through another area's database.
+2. One database per area when the data is clearly its own (collab-db for the core, collab-library-db for the
+   library). Links between areas go by ids, never by queries across databases.
+3. One file store with fixed folders per area (`projects/`, `library/`). Access always goes through the owning
+   Worker or a signed link.
+4. Long jobs run as durable jobs (Durable Objects, Workflows), never inside a single request.
+5. Every record has an owner: `org_id` and `owner_id` (users are `u_...`, organisations `o_...`; one
+   organisation per user until real accounts exist). Every query filters by organisation.
+6. Database changes only add, never rename or drop. Each change is a numbered file in the repo's
+   `migrations/` folder, and applied names are recorded in the `_migrations` table of that database.
+7. Secrets stay in Cloudflare, never in code, the chat or repos.
+
 ## Working in parallel with other chats
 
 Several chats may work on collab at once. Pushes deploy immediately, so:
 - `git pull` before every change and again right before pushing.
 - Keep to your area. collab-app is shared by every feature: keep its changes small and pull often.
-- Backend API and database changes (collab-tool, D1 schema) only by one chat at a time. Database changes
-  only add (new tables or columns), never rename or drop.
+- Backend API and database changes (collab-tool, collab-library, D1 schemas) only by one chat at a time.
 - Run `npm run check` (and `npm run build` in collab-app) before pushing, then confirm the build succeeded.
 
 ## Key concepts
@@ -70,6 +88,10 @@ Several chats may work on collab at once. Pushes deploy immediately, so:
   the Generate page.
 - **Assistant**: read tools run directly, action tools are proposals the user approves; all logged in
   `agent_actions`.
+- **Contributors** (collab-library): CRM of architects and interior designers who may contribute reference
+  projects. Status sourced, tested, contacted, talking, contributor, declined; history in `contributor_log`;
+  delete removes the person and their history (GDPR requests). `user_id` and `consent_at` stay empty until a
+  contributor has an account.
 - **Videos**: spec validated in collab-tool (`videospec.ts`, guide `videoguide.ts`), rendered by
   collab-video, stored under `projects/<p>/videos/`, also shown in the Gallery.
 
