@@ -1,6 +1,6 @@
 # collab: brief for a new chat
 
-Read this file before doing anything in this repo. The same overview sits in all eight collab repos; the
+Read this file before doing anything in this repo. The same overview sits in all nine collab repos; the
 part at the end is specific to this repo.
 
 ## What collab is
@@ -12,7 +12,7 @@ voice-overs, and an assistant that works inside each project. Owner and only use
 
 ## System
 
-Eight Workers on the Cloudflare account **collab-tool** (`b5f871dde8917f390a513a56285bef35`). Each Worker
+Nine Workers on the Cloudflare account **collab-tool** (`b5f871dde8917f390a513a56285bef35`). Each Worker
 has its own private GitHub repo `afraenkel-17/<name>`, and Workers Builds deploys every push to `main`
 right away. Check a deploy through the API:
 `GET /accounts/{account}/workers/services/{name}` (script_tag), then
@@ -28,11 +28,13 @@ right away. Check a deploy through the API:
 | collab-library | Contributor CRM, reference projects and images, website import, test bench | service binding from collab-app (`/api/library/*`) |
 | collab-content | Content packs: sets of images made step by step from recipes, checked by an AI judge | service binding from collab-app (`/api/content/*`) |
 | collab-flows | Workflows: drawn graphs of steps, app actions and checks, templates, views of the playbook, packs and assistant turns | service binding from collab-app (`/api/flows/*`) |
+| collab-roadmap | Roadmap and requests: bugs, features, ideas with status, lane and a thread; the channel between Adrian, the assistant and Claude build chats | service bindings from collab-app (`/api/roadmap/*`), collab-agent, collab-tool (MCP) |
 
 Shared resources: D1 `collab-db` (`c6d5c352-3ad2-40c1-a165-3d8429359140`), D1 `collab-library-db`
 (`5024ed8e-0069-4140-81f9-36d564475fec`, EU jurisdiction, used only by collab-library), D1 `collab-content-db`
 (`565c76a7-3e3d-4bdd-a8ce-0098486551ba`, EU jurisdiction, used only by collab-content), D1 `collab-flows-db`
-(`1e7811f1-b5e5-4a58-97cf-d9909ca80fe4`, EU jurisdiction, used only by collab-flows), R2 `collab-assets`
+(`1e7811f1-b5e5-4a58-97cf-d9909ca80fe4`, EU jurisdiction, used only by collab-flows), D1 `collab-roadmap-db`
+(`60ecf129-2cd1-42c5-99d9-c94da605da5c`, EU jurisdiction, used only by collab-roadmap), R2 `collab-assets`
 (files under `projects/<project>/...`), KV `collab-oauth`, AI Gateways `collab-images` and
 `collab-agent` (Unified Billing), Browser Run for server side captures. Workers Paid is active.
 
@@ -71,8 +73,14 @@ Every addition follows these, so the system can grow without rebuilding:
 Several chats may work on collab at once. Pushes deploy immediately, so:
 - `git pull` before every change and again right before pushing.
 - Keep to your area. collab-app is shared by every feature: keep its changes small and pull often.
-- Backend API and database changes (collab-tool, collab-library, collab-content, collab-flows, D1 schemas) only by one chat at a time.
+- Backend API and database changes (collab-tool, collab-library, collab-content, collab-flows, collab-roadmap, D1 schemas) only by one chat at a time.
 - Run `npm run check` (and `npm run build` in collab-app) before pushing, then confirm the build succeeded.
+
+## Roadmap
+
+Requests and plans live in collab-roadmap. A build chat reads them with the collab MCP tools (`roadmap_list`,
+`roadmap_get`), marks what it works on (`roadmap_update` to in_progress, then in_review or done with a note naming the
+commits) and answers in the thread (`roadmap_comment`). New work that comes up goes in as a new item.
 
 ## Key concepts
 
