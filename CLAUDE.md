@@ -118,4 +118,6 @@ serve `collab-app/dist` plus `collab-3d/public/viewer` with a small mock of `/ap
 - `src/index.ts` `VideoApi`, `RenderJob` Durable Object with the container, `AssetProxy`.
 - `container/` the Remotion project (`src/Root.tsx` compositions, `src/spec.ts`), `server.mjs`, Dockerfile;
   `container/preview/` the browser preview, built into collab-3d.
+- `container/src/blocks.tsx` explainer blocks (key figures, site plan, building options), drawn from data that collab-tool `src/blocks.ts`
+  fills in. `StudyPage` draws a finished block as an A4 page. After a change run `node build-preview.mjs` in `container` and push collab-3d too.
 - A new composition also needs the spec validator and guide in collab-tool and the app's video builder.

@@ -15,10 +15,12 @@ export type SitePlanBlock = {
   streets?: { points: Pt[]; width: number; name?: string }[]; neighbours?: Pt[][]; trees?: { x: number; z: number; crown: number }[];
   rules: PlanRule[]; result_text: string; result_note?: string; estimated?: string;
 };
-export type Block = FiguresBlock | SitePlanBlock;
+export type Option = { label: string; details: string; main: Pt[][]; other: Pt[][]; footprint_m2: number; floor_m2: number; gfz: number | null; over: boolean; wide: boolean };
+export type VariantsBlock = { kind: "variants"; heading: string; plot: Pt[]; items: Option[]; limit_gfz: number | null; estimated?: string };
+export type Block = FiguresBlock | SitePlanBlock | VariantsBlock;
 
-const WORDS: Record<string, { assumed: string; source: string; approx: string }> = {
-  de: { assumed: "Annahme", source: "Quelle", approx: "ca." }, en: { assumed: "assumed", source: "Source", approx: "approx." },
+const WORDS: Record<string, { assumed: string; source: string; foot: string; floor: string; over: string; max: string }> = {
+  de: { assumed: "Annahme", source: "Quelle", foot: "Grundfläche", floor: "Geschossfläche", over: "über dem Limit", max: "höchstens" }, en: { assumed: "assumed", source: "Source", foot: "Footprint", floor: "Floor area", over: "over the limit", max: "at most" },
 };
 const words = (l: string) => WORDS[l.slice(0, 2)] ?? WORDS.en;
 const ease = Easing.bezier(0.3, 0, 0.1, 1);
@@ -47,8 +49,9 @@ export function Figures({ block, look, length, still = false }: { block: Figures
   const { u, tall } = useUnits();
   const w = words(look.locale);
   const n = block.items.length;
+  const big = !tall && n > 4 ? 7 : 8.6;
   return (
-    <AbsoluteFill style={{ background: look.paper, color: look.ink, fontFamily: look.font, padding: `${u * 8}px ${u * 9}px`, display: "flex", flexDirection: "column" }}>
+    <AbsoluteFill style={{ background: look.paper, color: look.ink, fontFamily: look.font, boxSizing: "border-box", padding: `${u * 8}px ${u * 9}px`, display: "flex", flexDirection: "column" }}>
       <Heading text={block.heading} look={look} u={u} p={p} />
       <div style={{ flex: 1, display: "grid", gridTemplateRows: `repeat(${n}, minmax(0, 1fr))`, marginTop: u * 4 }}>
         {block.items.map((it, i) => {
@@ -61,7 +64,7 @@ export function Figures({ block, look, length, still = false }: { block: Figures
                 {still && it.source && <div style={{ marginTop: u * 0.3 }}><Small look={look} u={u}>{w.source}: {it.source}</Small></div>}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: `${u * (tall ? 34 : 40)}px 1fr`, alignItems: "center", columnGap: u * 3 }}>
-                <div style={{ fontSize: u * 8.6, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+                <div style={{ fontSize: u * big, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
                   {fmt(it.value * q, d, look.locale)}
                   {it.unit && <span style={{ fontSize: u * 3.4, fontWeight: 500, letterSpacing: 0, marginLeft: u * 1 }}>{it.unit}</span>}
                   {it.assumed && <span style={{ fontSize: u * 1.9, fontWeight: 500, letterSpacing: 0, marginLeft: u * 1.4, color: look.accent }}>{w.assumed}</span>}
@@ -196,8 +199,60 @@ export function SitePlan({ block, look, length, still = false }: { block: SitePl
   );
 }
 
+/* ---------- building options ---------- */
+export function Variants({ block, look, length, still = false }: { block: VariantsBlock; look: Look; length: number; still?: boolean }) {
+  const p = useProgress(length, still);
+  const { u, tall } = useUnits();
+  const { width, height } = useVideoConfig();
+  const w = words(look.locale), n = block.items.length;
+  const xs = block.plot.map((q) => q[0]), zs = block.plot.map((q) => q[1]);
+  const pw = Math.max(...xs) - Math.min(...xs), ph = Math.max(...zs) - Math.min(...zs);
+  const gap = u * 5;
+  const cw = tall ? (width - u * 18) * 0.52 : (width - u * 18 - gap * (n - 1)) / n;
+  const ch = tall ? (height - u * 30) / n - u * 5 : Math.min(cw * 0.8, height * 0.42);
+  const k = Math.min((cw - u) / pw, (ch - u) / ph), px = (v: number) => (v * u) / k;
+  return (
+    <AbsoluteFill style={{ background: look.paper, color: look.ink, fontFamily: look.font, boxSizing: "border-box", padding: `${u * 8}px ${u * 9}px`, display: "flex", flexDirection: "column" }}>
+      <Heading text={block.heading} look={look} u={u} p={p} />
+      <div style={{ flex: 1, display: "grid", ...(tall ? { gridTemplateRows: `repeat(${n}, 1fr)` } : { gridTemplateColumns: `repeat(${n}, 1fr)`, columnGap: gap }), marginTop: u * 4, alignItems: "center" }}>
+        {block.items.map((it, i) => {
+          const a = 0.06 + (i / n) * 0.66, line = span(p, a, a + 0.14), grow = span(p, a + 0.1, a + 0.24), num = span(p, a + 0.14, a + 0.28);
+          const bad = (it.over || it.wide) && num > 0.98;
+          const all = it.main.flat(), c: Pt = all.length ? [all.reduce((s, q) => s + q[0], 0) / all.length, all.reduce((s, q) => s + q[1], 0) / all.length] : [0, 0];
+          const row = (name: string, value: string, mark?: string) => (
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: u, borderTop: `${Math.max(1, u * 0.1)}px solid ${look.ink}30`, padding: `${u * 0.9}px 0`, fontSize: u * 2.3 }}>
+              <span style={{ opacity: 0.7 }}>{name}</span><span style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums", textAlign: "right", color: mark ? look.accent : look.ink }}>{value}{mark && <span style={{ fontWeight: 500, fontSize: u * 1.8, marginLeft: u * 0.8 }}>{mark}</span>}</span>
+            </div>
+          );
+          return (
+            <div key={i} style={{ display: "grid", ...(tall ? { gridTemplateColumns: `${cw}px 1fr`, columnGap: u * 5, alignItems: "center" } : { rowGap: u * 3 }), opacity: span(p, a, a + 0.05) }}>
+              <svg width={cw} height={ch}>
+                <g transform={`translate(${cw / 2} ${ch / 2}) scale(${k}) translate(${-(Math.min(...xs) + pw / 2)} ${-(Math.min(...zs) + ph / 2)})`}>
+                  <path d={path(block.plot)} fill="none" stroke={look.ink} strokeWidth={px(0.4)} strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - line} />
+                  {it.other.map((f, j) => <path key={j} d={path(f)} fill="none" stroke={look.ink} strokeWidth={px(0.25)} strokeDasharray={`${px(0.8)} ${px(0.5)}`} opacity={grow} />)}
+                  <g transform={`translate(${c[0]} ${c[1]}) scale(${Math.max(0.001, grow)}) translate(${-c[0]} ${-c[1]})`}>{it.main.map((f, j) => <path key={j} d={path(f)} fill={bad ? "none" : look.ink} stroke={bad ? look.accent : look.ink} strokeWidth={px(0.5)} />)}</g>
+                </g>
+              </svg>
+              <div>
+                <div style={{ fontSize: u * 3.1, fontWeight: 600, letterSpacing: "-0.01em", lineHeight: 1.2 }}>{it.label}</div>
+                <div style={{ fontSize: u * 2.1, opacity: 0.66, margin: `${u * 0.4}px 0 ${u * 1.4}px` }}>{it.details}</div>
+                {row(w.foot, `${fmt(it.footprint_m2 * num, 0, look.locale)} m²`, it.wide && num > 0.98 ? w.over : undefined)}
+                {row(w.floor, `${fmt(it.floor_m2 * num, 0, look.locale)} m²`)}
+                {it.gfz != null && row("GFZ", fmt(it.gfz * num, 2, look.locale), it.over && num > 0.98 ? `${w.max} ${fmt(block.limit_gfz ?? 0, 2, look.locale)}` : undefined)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {still && block.estimated && <Small look={look} u={u}>{block.estimated}</Small>}
+    </AbsoluteFill>
+  );
+}
+
 export function BlockView(x: { block: Block; look: Look; length: number; still?: boolean }) {
-  return x.block.kind === "figures" ? <Figures {...x} block={x.block} /> : <SitePlan {...x} block={x.block} />;
+  if (x.block.kind === "figures") return <Figures {...x} block={x.block} />;
+  if (x.block.kind === "variants") return <Variants {...x} block={x.block} />;
+  return <SitePlan {...x} block={x.block} />;
 }
 
 /** One page of the study: A4 landscape, the finished block with sources and a footer. */

@@ -59,7 +59,7 @@ function ClipView({ spec, clip, length }: { spec: VideoSpec; clip: Clip; length:
   const fit = clip.fit ?? "cover";
   const media: React.CSSProperties = { width: "100%", height: "100%", objectFit: fit, ...motionStyle(clip.motion, p) };
   if (clip.kind === "block" && clip.block) {
-    const look = { paper: spec.background, ink: spec.text_color, accent: spec.accent ?? spec.text_color, font: FONTS[spec.font], locale: spec.locale ?? "de-DE" };
+    const look = { paper: "#faf9f5", ink: "#202522", accent: "#a33a29", ...spec.look, font: FONTS[spec.font], locale: spec.locale ?? "de-DE" };
     return <BlockView block={clip.block} look={look} length={length} />;
   }
   const src = assetUrl(spec, clip.src);

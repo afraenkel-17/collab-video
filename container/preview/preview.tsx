@@ -1,7 +1,7 @@
 // Browser preview of a video spec with the Remotion Player. Built into collab-3d (viewer/video/), shown in the app.
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Player } from "@remotion/player";
+import { Player, Thumbnail } from "@remotion/player";
 import { Montage } from "../src/Montage";
 import { dimensions, totalFrames, type VideoSpec } from "../src/spec";
 
@@ -22,9 +22,15 @@ function App() {
     parent.postMessage({ type: "collab:video-preview-ready" }, location.origin);
     return () => removeEventListener("message", on);
   }, []);
+  // Still mode: the finished first section as a picture (server capture for the assistant).
+  const still = new URLSearchParams(location.search).has("still");
+  useEffect(() => {
+    if (still && spec) document.fonts.ready.then(() => setTimeout(() => { document.fonts.ready.then(() => { (window as any).captureReady = true; }); }, 600));
+  }, [spec]);
   if (error) return <p className="msg">{error}</p>;
   if (!spec) return <p className="msg">Loading preview…</p>;
   const { width, height } = dimensions(spec);
+  if (still) return <Thumbnail component={Montage as any} inputProps={spec as any} frameToDisplay={totalFrames(spec) - 1} durationInFrames={totalFrames(spec)} fps={spec.fps} compositionWidth={width} compositionHeight={height} style={{ width, height }} />;
   return (
     <Player
       component={Montage as any}

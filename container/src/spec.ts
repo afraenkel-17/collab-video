@@ -7,7 +7,7 @@ export type Caption = { text: string; position?: "bottom" | "top" | "center"; st
 import type { Block } from "./blocks";
 export type Clip = {
   /** Storage key; blocks have none. */
-  src: string;
+  src?: string;
   kind: "image" | "video" | "block";
   /** kind block: an explainer block drawn from project data. */
   block?: Block;
@@ -23,8 +23,8 @@ export type VideoSpec = {
   resolution: 720 | 1080;
   fps: 24 | 25 | 30;
   background: string;
-  /** Second colour and number format of the explainer blocks. */
-  accent?: string;
+  /** Colours and language of the explainer blocks. */
+  look?: { paper: string; ink: string; accent: string };
   locale?: string;
   text_color: string;
   font: "sans" | "serif";
@@ -71,7 +71,7 @@ export function totalFrames(spec: VideoSpec) {
   return Math.max(1, sum - t * Math.max(0, list.length - 1));
 }
 
-export function assetUrl(spec: VideoSpec, key: string) {
+export function assetUrl(spec: VideoSpec, key = "") {
   if (/^https?:\/\//.test(key)) return key;
   const base = spec.asset_base ?? "";
   // A base with {key} is a URL template (the app preview uses /api/file?key={key}).
