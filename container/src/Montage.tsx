@@ -6,6 +6,7 @@ import { slide } from "@remotion/transitions/slide";
 import { wipe } from "@remotion/transitions/wipe";
 import "@fontsource-variable/geist";
 import "@fontsource/instrument-serif";
+import { BlockView } from "./blocks";
 import { assetUrl, frames, sections, totalFrames, type Card, type Clip, type Motion, type VideoSpec } from "./spec";
 
 const FONTS = { sans: "'Geist Variable', sans-serif", serif: "'Instrument Serif', serif" };
@@ -57,6 +58,10 @@ function ClipView({ spec, clip, length }: { spec: VideoSpec; clip: Clip; length:
   const p = Math.min(1, frame / Math.max(1, length - 1));
   const fit = clip.fit ?? "cover";
   const media: React.CSSProperties = { width: "100%", height: "100%", objectFit: fit, ...motionStyle(clip.motion, p) };
+  if (clip.kind === "block" && clip.block) {
+    const look = { paper: spec.background, ink: spec.text_color, accent: spec.accent ?? spec.text_color, font: FONTS[spec.font], locale: spec.locale ?? "de-DE" };
+    return <BlockView block={clip.block} look={look} length={length} />;
+  }
   const src = assetUrl(spec, clip.src);
   return (
     <AbsoluteFill style={{ backgroundColor: spec.background, overflow: "hidden" }}>

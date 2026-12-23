@@ -4,9 +4,13 @@
  */
 export type Motion = "none" | "zoom_in" | "zoom_out" | "pan_left" | "pan_right" | "pan_up" | "pan_down";
 export type Caption = { text: string; position?: "bottom" | "top" | "center"; style?: "plain" | "bar" };
+import type { Block } from "./blocks";
 export type Clip = {
+  /** Storage key; blocks have none. */
   src: string;
-  kind: "image" | "video";
+  kind: "image" | "video" | "block";
+  /** kind block: an explainer block drawn from project data. */
+  block?: Block;
   duration_s: number;
   motion?: Motion;
   fit?: "cover" | "contain";
@@ -19,6 +23,9 @@ export type VideoSpec = {
   resolution: 720 | 1080;
   fps: 24 | 25 | 30;
   background: string;
+  /** Second colour and number format of the explainer blocks. */
+  accent?: string;
+  locale?: string;
   text_color: string;
   font: "sans" | "serif";
   clips: Clip[];

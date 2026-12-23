@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { Montage } from "./Montage";
+import { StudyPage } from "./blocks";
 import { dimensions, totalFrames, type VideoSpec } from "./spec";
 
 // Remotion merges these defaults into every render's props, so keep optional parts (title, end, logo, audio, voiceover) out.
@@ -10,6 +11,7 @@ const EMPTY: VideoSpec = {
 };
 
 export const Root: React.FC = () => (
+  <>
   <Composition
     id="Montage"
     component={Montage as any}
@@ -23,4 +25,7 @@ export const Root: React.FC = () => (
       return { durationInFrames: totalFrames(spec), fps: spec.fps, ...dimensions(spec) };
     }}
   />
+  {/* A4 landscape at 96 dpi, rendered as PDF pages */}
+  <Composition id="StudyPage" component={StudyPage as any} durationInFrames={1} fps={30} width={1123} height={794} defaultProps={{ block: { kind: "figures", heading: "", items: [] }, look: { paper: "#ffffff", ink: "#000000", accent: "#000000", font: "'Geist Variable', sans-serif", locale: "de-DE" }, footer: "", page: 1 } as any} />
+  </>
 );
