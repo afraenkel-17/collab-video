@@ -63,8 +63,9 @@ Every addition follows these, so the system can grow without rebuilding:
 2. Workers are engines and interfaces, not owners of project content. They are reached through service bindings and
    never read another Worker's database. Things that belong to no project (contributors, roadmap, a user's settings,
    templates and own nodes) may have their own database. Links go by ids.
-   Content that is not a file is an item with versions: `/projects/:p/items` (collab-tool `src/items.ts`). Studio is there.
-   The Playground boards, collab-flows and collab-content do not follow rule 1 yet. Do not add to that: new
+   Content that is not a file is an item with versions: `/projects/:p/items` (collab-tool `src/items.ts`). Studio and the
+   boards of the new Playground are there; `of` in an item names the room or furniture set it belongs to.
+   collab-flows and collab-content do not follow rule 1 yet. Do not add to that: new
    project content goes into the project store. They move there step by step (plan of 24 December 2026).
 3. One file store with fixed folders per area (`projects/`, `library/`). Access always goes through the owning
    Worker or a signed link.
