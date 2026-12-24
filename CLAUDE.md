@@ -75,6 +75,13 @@ Every addition follows these, so the system can grow without rebuilding:
 6. Database changes only add, never rename or drop. Each change is a numbered file in the repo's
    `migrations/` folder, and applied names are recorded in the `_migrations` table of that database.
 7. Secrets stay in Cloudflare, never in code, the chat or repos.
+8. **The Playground has no functions of its own** (Adrian's original idea, confirmed 24 December 2026). It is a sandbox:
+   an empty space with a start screen (file, template, assistant, blank), board files, notes and connections. On it are
+   two kinds of cards. *App cards* open the real module (Studio, 3D view, Sketch, Generate, Video and so on), the same
+   screen, code and data, on the board. *Throwaway apps* are small things made on the spot by the user or the assistant.
+   They run isolated from the app, may read project data, and are deleted or kept as an own node. Never rebuild on
+   the board what a module already does. If a card needs something better, improve the module.
+   Functions that exist twice confuse users: look in collab-agent `docs/catalog.json` before building anything.
 
 ## Working in parallel with other chats
 
