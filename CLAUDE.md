@@ -55,10 +55,16 @@ Shared resources: D1 `collab-db` (`c6d5c352-3ad2-40c1-a165-3d8429359140`), D1 `c
 
 Every addition follows these, so the system can grow without rebuilding:
 
-1. One Worker per area. Each area owns its data and is reached only through its own interface (service
-   bindings), never through another area's database.
-2. One database per area when the data is clearly its own (collab-db for the core, collab-library-db for the
-   library). Links between areas go by ids, never by queries across databases.
+1. **The project owns the data. Functions exist once. Modules only arrange them.** Plans, rooms, furniture, cameras,
+   materials, images, texts, boards and workflows each exist once, in the project store (collab-tool, collab-db and R2)
+   with versions. Every module, node and the assistant reads and changes them there. No module, node or view keeps
+   its own copy: it stores ids, and otherwise only what it needs to run, such as the progress of a job. Merging or
+   splitting modules must only change settings.
+2. Workers are engines and interfaces, not owners of project content. They are reached through service bindings and
+   never read another Worker's database. Things that belong to no project (contributors, roadmap, a user's settings,
+   templates and own nodes) may have their own database. Links go by ids.
+   Studio, the Playground boards, collab-flows and collab-content do not follow rule 1 yet. Do not add to that: new
+   project content goes into the project store. They move there step by step (plan of 24 December 2026).
 3. One file store with fixed folders per area (`projects/`, `library/`). Access always goes through the owning
    Worker or a signed link.
 4. Long jobs run as durable jobs (Durable Objects, Workflows), never inside a single request.
